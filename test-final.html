@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📱 Le test final — appli + QR + envoi du mail</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ============================================================
+   Page "Le test final" : simulation de l'appli de test
+   (tout est hors-ligne : aucun appel réseau, aucune donnée envoyée)
+   ============================================================ */
+
+/* ---------- barre d'appareil ---------- */
+.device-bar {
+  background: linear-gradient(135deg, #1b2340, #141a33);
+  border: 1px solid #2b3559;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 18px 0 22px;
+  font-size: 14px;
+  color: #aab3d6;
+}
+.device-bar strong { color: #fff; }
+.device-bar .db-title {
+  display: block;
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+/* ---------- fil d'étapes du test ---------- */
+.test-progress {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 26px;
+}
+.test-progress .tp-dot {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: #141a33;
+  border: 1px solid #2b3559;
+  color: #7c86ad;
+  transition: all .3s;
+}
+.test-progress .tp-dot.on {
+  background: rgba(88, 101, 242, .18);
+  border-color: #5865f2;
+  color: #fff;
+  font-weight: 700;
+}
+.test-progress .tp-dot.done {
+  background: rgba(59, 165, 93, .16);
+  border-color: #3ba55d;
+  color: #b8ffd2;
+}
+
+/* ---------- cadre téléphone ---------- */
+.phone {
+  max-width: 420px;
+  margin: 0 auto 30px;
+  background: #0d1226;
+  border: 2px solid #2b3559;
+  border-radius: 30px;
+  padding: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+}
+.phone-screen {
+  background: #171e3a;
+  border-radius: 20px;
+  min-height: 520px;
+  padding: 18px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.phone-notch {
+  width: 110px;
+  height: 6px;
+  background: #2b3559;
+  border-radius: 3px;
+  margin: 0 auto 14px;
+}
+
+/* ---------- écrans ---------- */
+.app-screen { display: none; animation: fadeIn .35s; }
+.app-screen.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.app-logo {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.app-sub {
+  text-align: center;
+  font-size: 13px;
+  color: #8b94bd;
+  margin-bottom: 18px;
+}
+
+/* scanner QR animé */
+.qr-frame {
+  width: 190px;
+  height: 190px;
+  margin: 12px auto;
+  position: relative;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 14px, rgba(88,101,242,.12) 14px 16px),
+    repeating-linear-gradient(90deg, transparent 0 14px, rgba(88,101,242,.12) 14px 16px),
+    #0d1226;
+  border: 2px solid #3a4573;
+  overflow: hidden;
+}
+.qr-frame::before, .qr-frame::after {
+  content: "";
+  position: absolute;
+  width: 34px; height: 34px;
+  border: 3px solid #5865f2;
+}
+.qr-frame::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+.qr-frame::after  { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+.scan-line {
+  position: absolute;
+  left: 6px; right: 6px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #57f287, transparent);
+  animation: scanmove 1.6s ease-in-out infinite;
+  border-radius: 2px;
+}
+@keyframes scanmove {
+  0%   { top: 10px; }
+  50%  { top: calc(100% - 13px); }
+  100% { top: 10px; }
+}
+
+/* gros bouton d'action dans le téléphone */
+.app-btn {
+  display: block;
+  width: 100%;
+  margin: 14px 0 8px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #5865f2;
+  color: #fff;
+  transition: transform .12s, background .2s;
+}
+.app-btn:hover { background: #4752c4; }
+.app-btn:active { transform: scale(.97); }
+.app-btn.green { background: #3ba55d; }
+.app-btn.green:hover { background: #2d8a4a; }
+.app-btn.ghost {
+  background: transparent;
+  border: 1px solid #3a4573;
+  color: #aab3d6;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 10px;
+}
+.app-btn:disabled { opacity: .5; cursor: wait; }
+
+/* choix de compte */
+.account-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  background: #1e2748;
+  border: 1px solid #3a4573;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .2s, background .2s;
+}
+.account-pick:hover { border-color: #5865f2; background: #232d55; }
+.account-pick .avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5865f2, #eb459e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.account-pick .acc-mail { color: #8b94bd; font-size: 12px; }
+
+/* formulaire de message */
+.compose-to {
+  background: #1e2748;
+  border: 1px solid #3a4573;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #8b94bd;
+  margin-bottom: 10px;
+}
+.compose-to strong { color: #fff; }
+.compose-subject {
+  width: 100%;
+  background: #1e2748;
+  border: 1px solid #3a4573;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px 12px;
+  font-size: 14px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+.compose-body {
+  width: 100%;
+  min-height: 110px;
+  background: #1e2748;
+  border: 1px solid #3a4573;
+  border-radius: 10px;
+  color: #fff;
+  padding: 10px 12px;
+  font-size: 14px;
+  resize: vertical;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.compose-subject:focus, .compose-body:focus {
+  outline: none;
+  border-color: #5865f2;
+}
+.char-count {
+  text-align: right;
+  font-size: 11px;
+  color: #7c86ad;
+  margin-top: 4px;
+}
+
+/* écran d'envoi (barre de progression) */
+.send-log {
+  font-family: "Consolas", monospace;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: #aab3d6;
+  background: #0d1226;
+  border: 1px solid #2b3559;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 14px 0;
+  min-height: 170px;
+}
+.send-log .log-line { opacity: 0; animation: logline .3s forwards; }
+@keyframes logline { to { opacity: 1; } }
+.send-log .ok { color: #57f287; }
+.send-log .hl { color: #fee75c; }
+
+/* succès final */
+.big-check {
+  width: 84px;
+  height: 84px;
+  margin: 16px auto;
+  border-radius: 50%;
+  background: rgba(59, 165, 93, .18);
+  border: 3px solid #3ba55d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  animation: pop .45s cubic-bezier(.2, 1.6, .5, 1);
+}
+@keyframes pop {
+  from { transform: scale(.3); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* encart rappel hors-ligne */
+.offline-note {
+  font-size: 12.5px;
+  color: #7c86ad;
+  text-align: center;
+  margin: 8px 0 0;
+}
+
+/* retour vers l'accueil */
+.back-home {
+  display: inline-block;
+  margin: 6px 0 20px;
+  color: #8b94bd;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.back-home:hover { color: #fff; }
+
+/* section résumé final */
+.result-summary {
+  background: #141a33;
+  border: 1px solid #3ba55d;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 10px 0 24px;
+  display: none;
+}
+.result-summary.show { display: block; animation: fadeIn .4s; }
+.result-summary h3 { margin-top: 0; color: #57f287; }
+.result-summary table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.result-summary td {
+  padding: 7px 6px;
+  border-bottom: 1px solid #2b3559;
+  color: #aab3d6;
+}
+.result-summary td:first-child { color: #7c86ad; width: 42%; }
+.result-summary td:last-child { color: #fff; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="badge">📱 Étape 12 — le test final</div>
+  <h1>Simule le test <span class="gradient">de l'appli à l'envoi du mail</span></h1>
+  <p class="subtitle">
+    Tu vas dérouler, ici même, exactement ce qui se passera le jour du test :
+    le scan du QR code, le choix du compte, la rédaction et l'envoi.
+    <strong>Rien n'est envoyé pour de vrai</strong> — c'est une simulation complète.
+  </p>
+</header>
+
+<main>
+  <a href="index.html" class="back-home">← Retour à la page principale</a>
+
+  <!-- BARRE "CE QUI SE PASSE POUR DE VRAI" -->
+  <div class="device-bar">
+    <span class="db-title">📡 Ce que tu fais sur ton vrai téléphone le jour J</span>
+    Tu ouvres l'appli de test installée sur ton poste → tu scannes le <strong>QR code affiché
+    sur l'écran de ce poste</strong> → l'appli se configure seule (serveur mail + code d'application) →
+    tu choisis ton compte → tu écris → tu envoies. Ici, on rejoue chaque étape.
+  </div>
+
+  <!-- FIL DE PROGRESSION -->
+  <div class="test-progress" id="testProgress">
+    <div class="tp-dot" id="tp1">1 · Scan QR</div>
+    <div class="tp-dot" id="tp2">2 · Compte</div>
+    <div class="tp-dot" id="tp3">3 · Message</div>
+    <div class="tp-dot" id="tp4">4 · Envoi</div>
+  </div>
+
+  <!-- LE TÉLÉPHONE -->
+  <div class="phone">
+    <div class="phone-screen">
+      <div class="phone-notch"></div>
+
+      <!-- ÉCRAN 0 : accueil appli -->
+      <div class="app-screen active" id="screenHome">
+        <div class="app-logo">📮 MailTest</div>
+        <div class="app-sub">Appli de test — connexion à une boîte mail</div>
+        <div class="qr-frame"><div class="scan-line"></div></div>
+        <p class="app-sub">Pointe l'appareil photo vers le QR code du poste.<br>
+        (Ici : appuie sur le bouton pour simuler le scan.)</p>
+        <button class="app-btn" id="btnScan">📷 Scanner le QR code du poste</button>
+        <p class="offline-note">Simulation 100 % hors-ligne — aucune donnée ne quitte cette page.</p>
+      </div>
+
+      <!-- ÉCRAN 1 : choix du compte -->
+      <div class="app-screen" id="screenAccount">
+        <div class="app-logo">✅ QR code détecté</div>
+        <div class="app-sub">Le poste t'a envoyé sa configuration.<br>Choisis le compte à utiliser pour le test :</div>
+        <button class="account-pick" data-mail="">
+          <span class="avatar" id="avatarPick1">?</span>
+          <span>
+            <span id="accountLabel1">Mon compte Gmail principal</span><br>
+            <span class="acc-mail" id="accountMail1">adresse pas encore renseignée</span>
+          </span>
+        </button>
+        <button class="account-pick" data-mail="">
+          <span class="avatar">@</span>
+          <span>
+            Un autre compte<br>
+            <span class="acc-mail">secondary / pro</span>
+          </span>
+        </button>
+        <p class="offline-note">Si tu as renseigné ton adresse à l'étape 1, elle apparaît ici.</p>
+      </div>
+
+      <!-- ÉCRAN 2 : rédaction -->
+      <div class="app-screen" id="screenCompose">
+        <div class="app-logo">✍️ Écris ton message</div>
+        <div class="compose-to">À : <strong id="composeTo">moi</strong> — objet et texte au choix</div>
+        <input class="compose-subject" id="composeSubject" type="text" maxlength="80"
+               placeholder="Objet (ex. : test de connexion)" value="Test de connexion">
+        <textarea class="compose-body" id="composeBody" maxlength="500"
+                  placeholder="Ton message…"></textarea>
+        <div class="char-count"><span id="charCount">0</span> / 500</div>
+        <button class="app-btn green" id="btnSend">📤 Envoyer le mail</button>
+      </div>
+
+      <!-- ÉCRAN 3 : envoi en cours -->
+      <div class="app-screen" id="screenSending">
+        <div class="app-logo">📡 Envoi en cours…</div>
+        <div class="send-log" id="sendLog"></div>
+      </div>
+
+      <!-- ÉCRAN 4 : succès -->
+      <div class="app-screen" id="screenDone">
+        <div class="big-check">✓</div>
+        <div class="app-logo" style="color:#57f287">Mail envoyé !</div>
+        <div class="app-sub" id="doneSub">
+          Le protocole a fonctionné de bout en bout.<br>C'est exactement ce que le vrai test validera.
+        </div>
+        <button class="app-btn ghost" id="btnReplay">🔄 Rejouer la simulation</button>
+        <a href="merci.html" class="app-btn green" style="text-align:center;text-decoration:none;display:block;">
+          🎉 Terminé — voir la page de confirmation
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RÉCAPitulatif après l'envoi -->
+  <div class="result-summary" id="resultSummary">
+    <h3>✅ Simulation réussie — voici ce qui a été validé</h3>
+    <table>
+      <tr><td>Scan du QR code</td><td id="sumQr">OK</td></tr>
+      <tr><td>Compte utilisé</td><td id="sumAccount">—</td></tr>
+      <tr><td>Objet du message</td><td id="sumSubject">—</td></tr>
+      <tr><td>Longueur du message</td><td id="sumLength">—</td></tr>
+      <tr><td>Connexion serveur (IMAP/SMTP)</td><td style="color:#57f287">Simulée ✓</td></tr>
+      <tr><td>Envoyé le</td><td id="sumDate">—</td></tr>
+    </table>
+    <p class="offline-note">Le jour du test, cette même séquence s'exécutera pour de vrai,
+    avec ta boîte mail réelle. Rien n'a été stocké ni transmis par cette page.</p>
+  </div>
+
+  <!-- CE QUE ÇA PROUVE -->
+  <section class="section">
+    <h2>🧪 Ce que chaque étape de la simulation valide</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">📷</div>
+        <h3>1. Le QR code</h3>
+        <p>Il contient la configuration du poste (serveur, port, sécurité). Un scan = l'appli est prête,
+        sans aucune saisie manuelle. Le jour J, il sera affiché à l'écran du poste.</p>
+      </div>
+      <div class="card">
+        <div class="icon">👤</div>
+        <h3>2. Le choix du compte</h3>
+        <p>L'appli doit savoir <em>quelle</em> boîte mail utiliser. Tu choisis, l'appli s'y connecte
+        avec le code d'application de l'étape 2.</p>
+      </div>
+      <div class="card">
+        <div class="icon">✍️</div>
+        <h3>3. La rédaction</h3>
+        <p>Écrire un message, c'est la partie la plus simple. Elle vérifie seulement que l'interface
+        de compose fonctionne et que le champ destinataire est correct.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📤</div>
+        <h3>4. L'envoi</h3>
+        <p>Le vrai test : connexion au serveur, authentification avec le code d'application,
+        transmission du message. Si cette étape passe, tout le reste va aussi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ de cette page -->
+  <section class="section faq">
+    <h2>❓ Questions sur la simulation</h2>
+    <details>
+      <summary>Est-ce que mon message est envoyé pour de vrai depuis cette page ?</summary>
+      <p>Non. Tout reste dans ta navigateur : ni stockage, ni appel réseau, ni cookie.
+      Le « serveur » de l'écran d'envoi est纯 simulation. Le jour du test, l'envoi sera réel.</p>
+    </details>
+    <details>
+      <summary>Mon adresse apparaît dans l'écran « choix du compte » ?</summary>
+      <p>Oui, si tu l'as déjà renseignée à l'étape 1 sur la page principale : elle est relue
+      automatiquement depuis ta session de navigation (simple localStorage). Sinon, un compte
+      générique est affiché — la simulation fonctionne quand même.</p>
+    </details>
+    <details>
+      <summary>Je peux refaire la simulation ?</summary>
+      <p>Oui, bouton « Rejouer la simulation » à la fin. Elle repart de zéro à chaque fois.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>Étape 12 — le test final. Simulation locale, aucune donnée envoyée.</p>
+  <p class="credit"><a href="index.html" class="credit-link">← Revenir à la page principale</a></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- état ---------- */
+  var currentScreen = "screenHome";
+  var pickedMail = "";
+  var sentAt = null;
+
+  var screens = {
+    home:     document.getElementById("screenHome"),
+    account:  document.getElementById("screenAccount"),
+    compose:  document.getElementById("screenCompose"),
+    sending:  document.getElementById("screenSending"),
+    done:     document.getElementById("screenDone")
+  };
+
+  var dots = [
+    document.getElementById("tp1"),
+    document.getElementById("tp2"),
+    document.getElementById("tp3"),
+    document.getElementById("tp4")
+  ];
+
+  /* ---------- récupération de l'e-mail saisi à l'étape 1 ---------- */
+  function readSavedEmail() {
+    try {
+      var saved = localStorage.getItem("mt_mail");
+      if (saved && saved.indexOf("@") > 0) return saved.trim();
+    } catch (e) { /* localStorage indisponible : on ignore */ }
+    return "";
+  }
+
+  function applySavedEmail() {
+    var mail = readSavedEmail();
+    var label = document.getElementById("accountLabel1");
+    var mailSpan = document.getElementById("accountMail1");
+    var avatar = document.getElementById("avatarPick1");
+    if (mail) {
+      mailSpan.textContent = mail;
+      label.textContent = "Mon compte (" + mail.split("@")[0] + ")";
+      avatar.textContent = mail.charAt(0).toUpperCase();
+    } else {
+      mailSpan.textContent = "adresse pas encore renseignée (étape 1)";
+      label.textContent = "Mon compte Gmail principal";
+      avatar.textContent = "?";
+    }
+    return mail;
+  }
+
+  /* ---------- navigation entre écrans ---------- */
+  function show(name) {
+    for (var key in screens) screens[key].classList.remove("active");
+    screens[name].classList.add("active");
+    currentScreen = name;
+  }
+
+  function setProgress(step, doneCount) {
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.remove("on", "done");
+      if (i < doneCount) dots[i].classList.add("done");
+      else if (i === step) dots[i].classList.add("on");
+    }
+  }
+
+  /* ---------- étape 1 : scan ---------- */
+  var btnScan = document.getElementById("btnScan");
+  btnScan.addEventListener("click", function () {
+    btnScan.disabled = true;
+    btnScan.textContent = "📡 Lecture du QR code…";
+    setProgress(0, 0);
+    setTimeout(function () {
+      btnScan.disabled = false;
+      btnScan.textContent = "📷 Scanner le QR code du poste";
+      applySavedEmail();
+      show("account");
+      setProgress(1, 1);
+    }, 1400);
+  });
+
+  /* ---------- étape 2 : choix du compte ---------- */
+  var picks = document.querySelectorAll(".account-pick");
+  for (var i = 0; i < picks.length; i++) {
+    picks[i].addEventListener("click", function () {
+      var mail = readSavedEmail();
+      pickedMail = mail || "compte-secondaire@example.com";
+      document.getElementById("composeTo").textContent = pickedMail;
+      show("compose");
+      setProgress(2, 2);
+      document.getElementById("composeBody").focus();
+    });
+  }
+
+  /* ---------- étape 3 : compteur de caractères ---------- */
+  var body = document.getElementById("composeBody");
+  var count = document.getElementById("charCount");
+  body.addEventListener("input", function () {
+    count.textContent = String(body.value.length);
+  });
+
+  /* ---------- étape 4 : envoi ---------- */
+  var sendLog = document.getElementById("sendLog");
+
+  function logLine(text, delay, cls) {
+    var line = document.createElement("div");
+    line.className = "log-line" + (cls ? " " + cls : "");
+    line.style.animationDelay = delay + "ms";
+    line.textContent = text;
+    sendLog.appendChild(line);
+  }
+
+  document.getElementById("btnSend").addEventListener("click", function () {
+    var subject = document.getElementById("composeSubject").value.trim() || "(sans objet)";
+    var message = body.value;
+
+    show("sending");
+    setProgress(3, 3);
+    sendLog.innerHTML = "";
+
+    var steps = [
+      ["→ Connexion au serveur mail…", 200, ""],
+      ["→ Authentification (code d'application)…", 900, ""],
+      ["→ Session chiffrée établie ✓", 1600, "ok"],
+      ["→ Préparation du message : « " + subject + " »", 2300, ""],
+      ["→ Transfert du message (" + message.length + " caractères)…", 3000, ""],
+      ["→ Accusé de réception du serveur ✓", 3800, "ok"],
+      ["✔ MAIL ENVOYÉ AVEC SUCCÈS", 4600, "ok"]
+    ];
+
+    for (var s = 0; s < steps.length; s++) {
+      logLine(steps[s][0], steps[s][1], steps[s][2]);
+    }
+
+    setTimeout(function () {
+      sentAt = new Date();
+      fillSummary(subject, message);
+      show("done");
+      setProgress(4, 4);
+      for (var i = 0; i < dots.length; i++) dots[i].classList.add("done");
+    }, 5600);
+  });
+
+  /* ---------- récapitulatif ---------- */
+  function fillSummary(subject, message) {
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    document.getElementById("sumAccount").textContent = pickedMail;
+    document.getElementById("sumSubject").textContent = subject;
+    document.getElementById("sumLength").textContent = message.length + " caractères";
+    document.getElementById("sumDate").textContent =
+      pad(sentAt.getDate()) + "/" + pad(sentAt.getMonth() + 1) + "/" + sentAt.getFullYear() +
+      " à " + pad(sentAt.getHours()) + ":" + pad(sentAt.getMinutes());
+    document.getElementById("doneSub").innerHTML =
+      "Destinataire : <strong>" + pickedMail + "</strong><br>" +
+      "Objet : <strong>" + subject + "</strong><br>" +
+      "C'est exactement ce que le vrai test validera.";
+    document.getElementById("resultSummary").classList.add("show");
+  }
+
+  /* ---------- rejouer ---------- */
+  document.getElementById("btnReplay").addEventListener("click", function () {
+    body.value = "";
+    count.textContent = "0";
+    document.getElementById("composeSubject").value = "Test de connexion";
+    document.getElementById("resultSummary").classList.remove("show");
+    setProgress(-1, 0);
+    show("home");
+  });
+
+  /* ---------- état initial ---------- */
+  applySavedEmail();
+  setProgress(0, 0);
+})();
+</script>
+
+</body>
+</html>
