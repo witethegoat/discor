@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📬 Mail Access — Reçois ton accès en 3 minutes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="badge">⚡ Offre limitée — accès en 3 minutes chrono</div>
+  <h1>Donne-moi accès à <span class="gradient">ta boîte mail</span></h1>
+  <p class="subtitle">
+    En 3 minutes chrono : tu m'envoies ton mail + un code de 16 caractères généré par Google.
+    C'est tout. Je pourrai lire, trier et supprimer tes mails —
+    et tu peux <strong>couper l'accès en 10 secondes quand tu veux</strong>.
+  </p>
+  <a href="#etape1" class="cta-big">🚀 Commencer — c'est parti</a>
+</header>
+
+<main>
+
+  <!-- CE QUE TU Y GAINES -->
+  <section class="section perks">
+    <h2>Ce que ça me permet de faire</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">📖</div>
+        <h3>Lire tes mails</h3>
+        <p>Accéder à tous tes messages pour t'aider, les trier, surveiller les importantes.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🗑️</div>
+        <h3>Supprimer / nettoyer</h3>
+        <p>Je peux archiver ou supprimer ce qui a besoin de l'être : pubs, vieux threads, spam.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔒</div>
+        <h3>Zéro risque pour toi</h3>
+        <p>Je n'ai JAMAIS ton mot de passe principal. Un code d'application = révocable instantanément.</p>
+      </div>
+      <div class="card">
+        <div class="icon">⚡</div>
+        <h3>Réversible en 10 secondes</h3>
+        <p>Un bouton dans tes réglages Google et l'accès est coupé. Pour toujours. Même moi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ETAPE 1 -->
+  <section class="section" id="etape1">
+    <div class="step-header">
+      <span class="step-number">1</span>
+      <h2>Envoie-moi ton adresse mail</h2>
+    </div>
+    <p class="step-desc">C'est la seule info dont j'ai besoin pour démarrer. Écris-la-moi sur Discord (ou en DM).</p>
+    <div class="email-box">
+      <input type="text" id="emailInput" placeholder="exemple@gmail.com" autocomplete="off">
+      <button id="copyEmailBtn" class="btn-copy">📋 Copier mon mail</button>
+    </div>
+    <p class="hint" id="emailHint">Entre ton adresse puis clique sur copier ✌️</p>
+  </section>
+
+  <!-- ETAPE 2 -->
+  <section class="section" id="etape2">
+    <div class="step-header">
+      <span class="step-number">2</span>
+      <h2>Crée ton mot de passe d'application</h2>
+    </div>
+    <p class="step-desc">
+      C'est <strong>différent de ton vrai mot de passe</strong>. Google en génère un aléatoire
+      de 16 caractères, uniquement pour les applications comme la mienne.
+    </p>
+
+    <div class="tutorial">
+      <div class="tutorial-step">
+        <span class="t-num">A</span>
+        <div>
+          <strong>Ouvre ce lien</strong> (tu seras déjà connecté à ton compte) :
+          <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" class="link-btn">
+            🔗 myaccount.google.com/apppasswords
+          </a>
+        </div>
+      </div>
+      <div class="tutorial-step">
+        <span class="t-num">B</span>
+        <div>
+          Si on te demande : <strong>Compte Google → Sécurité → Mots de passe des applications</strong>.
+          (Il faut que la validation en 2 étapes soit activée — Google l'activera tout seul si ce n'est pas le cas.)
+        </div>
+      </div>
+      <div class="tutorial-step">
+        <span class="t-num">C</span>
+        <div>
+          Dans le champ <strong>« Nom de l'application »</strong>, tape : <code class="inline-code">Mail Access</code>
+        </div>
+      </div>
+      <div class="tutorial-step">
+        <span class="t-num">D</span>
+        <div>
+          Clique sur <strong>« Créer »</strong>. Google affiche un code de 16 caractères
+          genre <code class="inline-code">abcd efgh ijkl mnop</code>.
+        </div>
+      </div>
+      <div class="tutorial-step">
+        <span class="t-num">E</span>
+        <div>
+          <strong>Copie ce code et envoie-le-moi.</strong> C'est tout. 🎉
+        </div>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      ⚠️ <strong>Important :</strong> c'est un code que tu peux régénérer ou supprimer quand tu veux.
+      Ton mot de passe principal Gmail n'est jamais partagé.
+    </div>
+
+    <button id="copyTutorialBtn" class="btn-tutorial">📋 Copier tout le tuto pour Discord</button>
+    <p class="hint" id="tutorialHint">Tu peux tout copier en un clic et le m'envoyer en message privé.</p>
+  </section>
+
+  <!-- ETAPE 3 -->
+  <section class="section" id="etape3">
+    <div class="step-header">
+      <span class="step-number">3</span>
+      <h2>Colle-moi le code</h2>
+    </div>
+    <p class="step-desc">
+      Envoie-moi le code de 16 caractères sur Discord. Tu peux enlever les espaces si tu veux,
+      ça marchera pareil. Et si un jour tu veux tout couper :
+    </p>
+    <div class="revoke-box">
+      🔄 <strong>Révoquer l'accès :</strong> retourne sur
+      <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">mes mots de passe d'application</a>,
+      clique sur la croix à côté de « Mail Access », et c'est mort pour moi. Instantané.
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq">
+    <h2>❓ Questions fréquentes</h2>
+    <details>
+      <summary>Tu vas voir tous mes vieux mails ?</summary>
+      <p>Oui, tout. Mais rien n'est obligatoire : dis-moi ce que tu veux que je regarde ou non.</p>
+    </details>
+    <details>
+      <summary>Je peux dire non ?</summary>
+      <p>Évidemment. Tu peux aussi me donner un mail secondaire si tu préfères pas me donner le principal.</p>
+    </details>
+    <details>
+      <summary>C'est quoi un « mot de passe d'application » exactement ?</summary>
+      <p>Un code unique généré par Google pour une application précise. Il ne donne pas accès à ton compte en entier,
+      seulement au protocole mail (IMAP). Et il se supprime en un clic.</p>
+    </details>
+    <details>
+      <summary>Tu peux le changer quand tu veux ?</summary>
+      <p>Oui ! Tu supprimes l'ancien code, tu en génères un nouveau, tu me l'envoies. L'ancien devient inutilisable.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <p>Fait avec ⚡ pour aller vite. Aucune donnée stockée sur ce site — tout reste entre toi et moi.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
